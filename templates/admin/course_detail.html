@@ -38,6 +38,15 @@
             {% include "_enrolled_students.html" %}
         </div>
 
+        <!-- Attendance overview (read-only; teachers record attendance) -->
+        <div class="card mb-4" data-admin-attendance>
+            <div class="card-header bg-white fw-semibold">
+                Attendance overview
+                <span class="text-muted fw-normal small">(read-only &middot; minimum {{ threshold }}%)</span>
+            </div>
+            {% include "_attendance_overview.html" %}
+        </div>
+
         <!-- Enroll students: active students who are not in this course yet -->
         <div class="card">
             <div class="card-header bg-white fw-semibold">Enroll students</div>

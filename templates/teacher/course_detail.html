@@ -9,6 +9,10 @@
         <a href="{{ url_for('teacher.my_courses') }}" class="small text-decoration-none">&larr; Back to my courses</a>
         <h1 class="h3 mt-2 mb-1">{{ course.course_code }} &mdash; {{ course.title }}</h1>
         <p class="text-muted mb-3">{{ course.credit_hours }} credit hours &middot; Semester {{ course.semester }}</p>
+        <div class="d-flex gap-2 mb-3">
+            <a href="{{ url_for('teacher.take_attendance', course_id=course.id) }}" class="btn btn-primary">Take Attendance</a>
+            <a href="{{ url_for('teacher.attendance_overview', course_id=course.id) }}" class="btn btn-outline-primary">Attendance overview</a>
+        </div>
 
         <div class="card">
             <div class="card-header bg-white fw-semibold">Enrolled students ({{ enrollments|length }})</div>

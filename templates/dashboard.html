@@ -39,15 +39,17 @@
                 {% elif current_user.role == "teacher" %}
                     <h2 class="card-title h5">Teacher Dashboard</h2>
 
-                    <!-- Working feature -->
-                    <p class="card-text mb-2">See the courses assigned to you and their enrolled students.</p>
-                    <a href="{{ url_for('teacher.my_courses') }}" class="btn btn-primary mb-4">My Courses</a>
+                    <!-- Working features -->
+                    <p class="card-text mb-2">
+                        See the courses assigned to you and their enrolled students, and
+                        <strong>record attendance</strong> (open a course, then "Take Attendance").
+                    </p>
+                    <a href="{{ url_for('teacher.my_courses') }}" class="btn btn-primary mb-4">My Courses &amp; Attendance</a>
 
                     <!-- Features not built yet -->
                     <div>
                         <span class="badge text-bg-secondary mb-2">Coming soon</span>
                         <ul class="mb-0">
-                            <li>Record attendance for your courses</li>
                             <li>Enter quiz, assignment, mid-term and final marks</li>
                             <li>See which students are at risk</li>
                             <li>Record interventions for at-risk students</li>
@@ -57,19 +59,34 @@
                 {% elif current_user.role == "student" %}
                     <h2 class="card-title h5">Student Dashboard</h2>
 
-                    <!-- Working feature: the student's enrolled courses (read-only) -->
-                    <h3 class="h6 mt-3">My enrolled courses</h3>
-                    {% if my_courses %}
-                        <ul class="list-group mb-4">
-                            {% for c in my_courses %}
-                                <li class="list-group-item" data-my-course>
-                                    <span class="fw-semibold">{{ c.course_code }}</span> &mdash; {{ c.title }}
-                                    <span class="text-muted small">
-                                        (Semester {{ c.semester }}, {{ c.credit_hours }} credit hours{% if c.teacher %}, {{ c.teacher.user.name }}{% endif %})
-                                    </span>
+                    <!-- Working feature: the student's enrolled courses and attendance (read-only) -->
+                    <h3 class="h6 mt-3">My courses and attendance</h3>
+                    {% if my_enrollments %}
+                        <ul class="list-group mb-2">
+                            {% for e in my_enrollments %}
+                                {% set c = e.course %}
+                                {% set s = stats[e.id] %}
+                                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 {% if s.below_threshold %}list-group-item-danger{% endif %}"
+                                    data-my-course {% if s.below_threshold %}data-below{% endif %}>
+                                    <div>
+                                        <span class="fw-semibold">{{ c.course_code }}</span> &mdash; {{ c.title }}
+                                        <div class="text-muted small">
+                                            Semester {{ c.semester }}, {{ c.credit_hours }} credit hours{% if c.teacher %}, {{ c.teacher.user.name }}{% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="text-end text-nowrap" data-att>
+                                        {% if s.percentage is none %}
+                                            <span class="text-muted small">No classes yet</span>
+                                        {% else %}
+                                            <span class="fw-semibold {% if s.below_threshold %}text-danger{% endif %}">{{ "%.1f"|format(s.percentage) }}%</span>
+                                            <span class="text-muted small">({{ s.present }}/{{ s.total }})</span>
+                                            {% if s.below_threshold %}<span class="badge text-bg-danger">Below {{ threshold }}%</span>{% endif %}
+                                        {% endif %}
+                                    </div>
                                 </li>
                             {% endfor %}
                         </ul>
+                        <p class="small text-muted mb-4">Minimum required attendance: {{ threshold }}%.</p>
                     {% else %}
                         <p class="text-muted mb-4">You are not enrolled in any course yet.</p>
                     {% endif %}
@@ -78,7 +95,7 @@
                     <div>
                         <span class="badge text-bg-secondary mb-2">Coming soon</span>
                         <ul class="mb-0">
-                            <li>View your attendance and marks</li>
+                            <li>View your marks</li>
                             <li>See your performance in each course</li>
                             <li>Get early alerts and advice to improve</li>
                         </ul>

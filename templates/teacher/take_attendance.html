@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{#
+    teacher/take_attendance.html - record (or edit) attendance for one date.
+    existing = {enrollment_id: Attendance} already saved for this date (empty for a new date).
+#}
+
+{% block title %}Attendance {{ course.course_code }} | Student Performance System{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container" style="max-width: 900px;">
+        <a href="{{ url_for('teacher.attendance_overview', course_id=course.id) }}" class="small text-decoration-none">&larr; Attendance overview</a>
+        <h1 class="h3 mt-2 mb-1">Take Attendance</h1>
+        <p class="text-muted mb-3">{{ course.course_code }} &mdash; {{ course.title }}</p>
+
+        <!-- Step 1: choose the date (GET: reloads the page for that date) -->
+        <form method="get" class="row g-2 align-items-end mb-3">
+            <div class="col-auto">
+                <label for="date-picker" class="form-label mb-1">Class date</label>
+                <!-- max = today: the browser blocks future dates; the server checks again -->
+                <input type="date" id="date-picker" name="date" class="form-control"
+                       value="{{ class_date.isoformat() }}" max="{{ today.isoformat() }}" required>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Open date</button>
+            </div>
+        </form>
+
+        {% if existing %}
+            <!-- UC005 alternate flow: attendance for this date already exists -->
+            <div class="alert alert-warning" data-editing-note>
+                Attendance for <strong>{{ class_date.strftime("%d %b %Y") }}</strong> was already saved.
+                You are <strong>editing the existing record</strong>; saving will update it.
+            </div>
+        {% endif %}
+
+        {% if enrollments %}
+            <!-- Step 2: mark each student and save (POST + CSRF) -->
+            <form method="post" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="date" value="{{ class_date.isoformat() }}">
+
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-success" data-mark-all="present">Mark all present</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-mark-all="absent">Mark all absent</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle bg-white">
+                        <thead class="table-light">
+                            <tr><th>Roll no.</th><th>Name</th><th class="text-end">Status</th></tr>
+                        </thead>
+                        <tbody>
+                        {% for e in enrollments %}
+                            {% set record = existing.get(e.id) %}
+                            {# Saved value when editing; "present" by default for a new date;
+                               "none" (Not recorded) for a student with no record on an existing date #}
+                            {% set current = record.status if record else ("none" if existing else "present") %}
+                            <tr data-take-row>
+                                <td>{{ e.student.roll_no }}</td>
+                                <td>{{ e.student.user.name }}</td>
+                                <td class="text-end text-nowrap">
+                                    <!-- Bootstrap "button group" of radio buttons -->
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Status for {{ e.student.user.name }}">
+                                        <input type="radio" class="btn-check" name="status_{{ e.id }}" id="p-{{ e.id }}"
+                                               value="present" {% if current == "present" %}checked{% endif %}>
+                                        <label class="btn btn-outline-success" for="p-{{ e.id }}">Present</label>
+
+                                        <input type="radio" class="btn-check" name="status_{{ e.id }}" id="a-{{ e.id }}"
+                                               value="absent" {% if current == "absent" %}checked{% endif %}>
+                                        <label class="btn btn-outline-danger" for="a-{{ e.id }}">Absent</label>
+
+                                        {% if existing and not record %}
+                                            <!-- e.g. enrolled after this date: leave without a record -->
+                                            <input type="radio" class="btn-check" name="status_{{ e.id }}" id="n-{{ e.id }}"
+                                                   value="none" {% if current == "none" %}checked{% endif %}>
+                                            <label class="btn btn-outline-secondary" for="n-{{ e.id }}">Not recorded</label>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    {{ "Update attendance" if existing else "Save attendance" }}
+                </button>
+            </form>
+        {% else %}
+            <div class="alert alert-info">No students are enrolled in this course yet.</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // "Mark all present" / "Mark all absent": tick that option for every student
+    document.querySelectorAll("[data-mark-all]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var value = button.dataset.markAll;  // "present" or "absent"
+            document.querySelectorAll('input[type="radio"][value="' + value + '"]').forEach(function (radio) {
+                radio.checked = true;
+            });
+        });
+    });
+</script>
+{% endblock %}

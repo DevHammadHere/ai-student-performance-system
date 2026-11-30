@@ -1,0 +1,47 @@
+{#
+    _attendance_overview.html - attendance table: one row per enrolled student.
+    Used by the teacher's attendance overview and the Admin course page (read-only).
+    Before including it, the page needs:
+        enrollments - list of Enrollment rows
+        stats       - {enrollment_id: AttendanceStats} from services/attendance.py
+        threshold   - minimum attendance %, e.g. 75 (from config.py)
+#}
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Roll no.</th>
+                <th>Name</th>
+                <th class="text-center">Total classes</th>
+                <th class="text-center">Present</th>
+                <th class="text-center">Absent</th>
+                <th class="text-end">Attendance</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in enrollments %}
+            {% set s = stats[e.id] %}
+            {# Red row when the student is below the threshold #}
+            <tr data-att-row {% if s.below_threshold %}class="table-danger" data-below{% endif %}>
+                <td>{{ e.student.roll_no }}</td>
+                <td>{{ e.student.user.name }}</td>
+                <td class="text-center">{{ s.total }}</td>
+                <td class="text-center">{{ s.present }}</td>
+                <td class="text-center">{{ s.absent }}</td>
+                <td class="text-end text-nowrap">
+                    {% if s.percentage is none %}
+                        <span class="text-muted">No classes yet</span>
+                    {% else %}
+                        <span class="fw-semibold {% if s.below_threshold %}text-danger{% endif %}">{{ "%.1f"|format(s.percentage) }}%</span>
+                        {% if s.below_threshold %}
+                            <span class="badge text-bg-danger ms-1">Below {{ threshold }}%</span>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No students enrolled yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

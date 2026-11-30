@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{# teacher/attendance_overview.html - attendance % per student, and the list of past dates #}
+
+{% block title %}Attendance {{ course.course_code }} | Student Performance System{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <a href="{{ url_for('teacher.my_courses') }}" class="small text-decoration-none">&larr; Back to my courses</a>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">Attendance &mdash; {{ course.course_code }}</h1>
+                <p class="text-muted mb-0">{{ course.title }} &middot; Minimum attendance: {{ threshold }}%</p>
+            </div>
+            <a href="{{ url_for('teacher.take_attendance', course_id=course.id) }}" class="btn btn-primary">Take Attendance</a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Percentage per student -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white fw-semibold">Students</div>
+                    {% include "_attendance_overview.html" %}
+                </div>
+            </div>
+
+            <!-- Past attendance dates -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white fw-semibold">Past dates ({{ dates|length }})</div>
+                    {% if dates %}
+                        <div class="list-group list-group-flush">
+                            {% for d, present, total in dates %}
+                                <a class="list-group-item list-group-item-action d-flex justify-content-between" data-date-link
+                                   href="{{ url_for('teacher.take_attendance', course_id=course.id, date=d.isoformat()) }}">
+                                    <span>{{ d.strftime("%a %d %b %Y") }}</span>
+                                    <span class="text-muted small">{{ present }}/{{ total }} present &middot; View/Edit</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="card-body text-muted">No attendance recorded yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

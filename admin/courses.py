@@ -2,7 +2,7 @@
 # These routes belong to the same "admin" Blueprint as admin/routes.py.
 # EVERY route here has @role_required("admin").
 
-from flask import flash, redirect, render_template, request, url_for
+from flask import current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
@@ -12,6 +12,7 @@ from admin.forms import CourseForm
 from auth.decorators import role_required
 from extensions import db
 from models import Assessment, Attendance, Course, Enrollment, Mark, Student, Teacher, User
+from services.attendance import attendance_stats
 
 COURSES_PER_PAGE = 20
 MAX_CANDIDATES = 200  # most students shown at once in the "Enroll students" list
@@ -167,7 +168,10 @@ def course_detail(course_id):
 
     return render_template("admin/course_detail.html", course=course, enrollments=enrollments,
                            candidates=candidates, too_many=too_many, max_candidates=MAX_CANDIDATES,
-                           programs=programs, q=q, semester=semester, program=program)
+                           programs=programs, q=q, semester=semester, program=program,
+                           # Attendance overview (read-only, FR005)
+                           stats=attendance_stats(e.id for e in enrollments),
+                           threshold=current_app.config["ATTENDANCE_THRESHOLD"])
 
 
 # ---------------------------------------------------------------------------

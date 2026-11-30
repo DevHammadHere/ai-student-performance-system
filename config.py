@@ -18,3 +18,7 @@ class Config:
 
     # Turn off an old SQLAlchemy feature we do not need (saves memory)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Minimum attendance percentage (SRS FR011, default 75%).
+    # Students below this are highlighted as at risk. Change it here if needed.
+    ATTENDANCE_THRESHOLD = 75
