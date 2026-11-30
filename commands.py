@@ -3,7 +3,7 @@
 #   flask create-admin   -> creates an Admin account (asks for name, email, password)
 #
 # There is no public sign-up page: the first Admin is created here, and the
-# Admin creates all other accounts inside the app (see SRS FR-05).
+# Admin creates all other accounts inside the app (see SRS FR002).
 
 import click
 

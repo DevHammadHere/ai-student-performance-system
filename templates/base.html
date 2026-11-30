@@ -51,11 +51,22 @@
                             <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}"
                                href="{{ url_for('dashboard.index') }}">Dashboard</a>
                         </li>
+                        {% set endpoint = request.endpoint or "" %}
                         {% if current_user.role == "admin" %}
-                            <!-- Admin-only link -->
+                            <!-- Admin-only links -->
                             <li class="nav-item">
-                                <a class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}"
+                                <a class="nav-link {% if endpoint.startswith('admin.') and 'course' not in endpoint and 'enroll' not in endpoint %}active{% endif %}"
                                    href="{{ url_for('admin.users') }}">Users</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if endpoint.startswith('admin.') and ('course' in endpoint or 'enroll' in endpoint) %}active{% endif %}"
+                                   href="{{ url_for('admin.courses') }}">Courses</a>
+                            </li>
+                        {% elif current_user.role == "teacher" %}
+                            <!-- Teacher-only link -->
+                            <li class="nav-item">
+                                <a class="nav-link {% if endpoint.startswith('teacher.') %}active{% endif %}"
+                                   href="{{ url_for('teacher.my_courses') }}">My Courses</a>
                             </li>
                         {% endif %}
                         <li class="nav-item">

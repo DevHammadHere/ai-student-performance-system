@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{# admin/course_form.html - used for BOTH "Add Course" and "Edit Course" (course is None when adding) #}
+{% from "_form_helpers.html" import render_field %}
+
+{% block title %}{{ "Edit Course" if course else "Add Course" }} | Student Performance System{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container" style="max-width: 760px;">
+        <a href="{{ url_for('admin.course_detail', course_id=course.id) if course else url_for('admin.courses') }}"
+           class="small text-decoration-none">&larr; Back</a>
+        <h1 class="h3 mt-2 mb-3">{{ "Edit Course" if course else "Add Course" }}</h1>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {{ form.hidden_tag() }}  {# hidden CSRF token #}
+                    <div class="row">
+                        <div class="col-md-4">{{ render_field(form.course_code, placeholder="e.g. IT-401",
+                                                              help="Saved in capital letters.") }}</div>
+                        <div class="col-md-8">{{ render_field(form.title, placeholder="e.g. Machine Learning") }}</div>
+                        <div class="col-md-6">{{ render_field(form.credit_hours, min=1, max=6, help="1 to 6") }}</div>
+                        <div class="col-md-6">{{ render_field(form.semester, min=1, max=8, help="1 to 8") }}</div>
+                    </div>
+                    {{ render_field(form.teacher_id, help="Only active teachers are listed. You can assign one later.") }}
+
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-primary", value="Save changes" if course else "Create course") }}
+                        <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,4 +1,6 @@
-# admin/routes.py - Admin pages for managing user accounts (SRS FR-05, FR-07).
+# admin/routes.py - Admin pages (requirement numbers from the official SRS):
+#   - managing user accounts, teachers and students (FR002, FR003)
+#   - managing courses and enrollment (FR004)
 # EVERY route here has @role_required("admin"): only Admins can open them.
 
 from flask import flash, redirect, render_template, request, url_for

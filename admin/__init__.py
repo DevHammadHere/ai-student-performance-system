@@ -6,4 +6,5 @@ from flask import Blueprint
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
-from admin import routes  # noqa: E402, F401
+# Import the route files at the end so their routes get attached to "bp"
+from admin import courses, routes  # noqa: E402, F401

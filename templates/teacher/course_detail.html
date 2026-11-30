@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{# teacher/course_detail.html - read-only list of students in one of the teacher's courses #}
+
+{% block title %}{{ course.course_code }} | Student Performance System{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <a href="{{ url_for('teacher.my_courses') }}" class="small text-decoration-none">&larr; Back to my courses</a>
+        <h1 class="h3 mt-2 mb-1">{{ course.course_code }} &mdash; {{ course.title }}</h1>
+        <p class="text-muted mb-3">{{ course.credit_hours }} credit hours &middot; Semester {{ course.semester }}</p>
+
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Enrolled students ({{ enrollments|length }})</div>
+            {# Read-only: no Remove buttons for teachers #}
+            {% set can_remove = false %}
+            {% include "_enrolled_students.html" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

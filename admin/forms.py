@@ -8,11 +8,11 @@
 from flask_wtf import FlaskForm
 from wtforms import (DecimalField, EmailField, IntegerField, PasswordField,
                      SelectField, StringField, SubmitField)
-from wtforms.validators import (DataRequired, EqualTo, Length, NumberRange,
+from wtforms.validators import (DataRequired, EqualTo, InputRequired, Length, NumberRange,
                                 Optional, Regexp, ValidationError)
 
 from auth.validation import EMAIL_PATTERN, normalize_email, password_problem
-from models import Student, User
+from models import Course, Student, User
 
 ROLE_CHOICES = [("", "-- Select a role --"), ("admin", "Admin"),
                 ("teacher", "Teacher"), ("student", "Student")]
@@ -139,3 +139,43 @@ class ResetPasswordForm(FlaskForm):
         EqualTo("password", message="Passwords do not match."),
     ])
     submit = SubmitField("Reset password")
+
+
+# ---------------------------------------------------------------------------
+# Courses (FR004)
+# ---------------------------------------------------------------------------
+def to_upper(value):
+    """Filter: course codes are saved in CAPITALS, e.g. 'it-401 ' -> 'IT-401'."""
+    return value.strip().upper() if isinstance(value, str) else value
+
+
+class CourseForm(FlaskForm):
+    course_code = StringField("Course code", filters=[to_upper], validators=[
+        DataRequired(message="Course code is required."),
+        Length(max=20),
+        Regexp(r"^[A-Z0-9][A-Z0-9 \-]*$",
+               message="Use only letters, numbers, spaces and hyphens (e.g. IT-401)."),
+    ])
+    title = StringField("Course title", filters=[strip_spaces],
+                        validators=[DataRequired(message="Course title is required."), Length(max=150)])
+    credit_hours = IntegerField("Credit hours", validators=[
+        InputRequired(message="Credit hours are required."),
+        NumberRange(min=1, max=6, message="Credit hours must be between 1 and 6.")])
+    semester = IntegerField("Semester", validators=[
+        InputRequired(message="Semester is required."),
+        NumberRange(min=1, max=8, message="Semester must be between 1 and 8.")])
+    # The list of teachers is filled in by the route (active teachers only).
+    # 0 means "Not assigned".
+    teacher_id = SelectField("Teacher", coerce=int, validate_choice=True)
+    submit = SubmitField("Save")
+
+    def __init__(self, *args, course=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.course = course  # the course being edited (None when adding)
+
+    def validate_course_code(self, field):
+        """Course code must not belong to ANOTHER course.
+        (WTForms automatically runs methods named validate_<field name>.)"""
+        existing = Course.query.filter_by(course_code=field.data).first()
+        if existing and (self.course is None or existing.id != self.course.id):
+            raise ValidationError("A course with this code already exists.")

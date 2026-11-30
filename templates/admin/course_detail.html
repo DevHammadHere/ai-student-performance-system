@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{# admin/course_detail.html - one course: its details, enrolled students, and "Enroll students" #}
+
+{% block title %}{{ course.course_code }} | Student Performance System{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <a href="{{ url_for('admin.courses') }}" class="small text-decoration-none">&larr; Back to courses</a>
+
+        <!-- Course information -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">{{ course.course_code }} &mdash; {{ course.title }}</h1>
+                <p class="text-muted mb-0">
+                    {{ course.credit_hours }} credit hours &middot; Semester {{ course.semester }} &middot;
+                    Teacher:
+                    {% if course.teacher %}{{ course.teacher.user.name }}{% if not course.teacher.user.is_active %} (inactive){% endif %}
+                    {% else %}<span class="fst-italic">Not assigned</span>{% endif %}
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="btn btn-outline-primary">Edit course</a>
+                <!-- Delete: POST + CSRF + "Are you sure?". The server refuses if
+                     the course has enrollments or assessments. -->
+                <form method="post" action="{{ url_for('admin.delete_course', course_id=course.id) }}"
+                      data-confirm="Delete the course {{ course.course_code }}? This cannot be undone.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-danger">Delete course</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Enrolled students -->
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-semibold">Enrolled students ({{ enrollments|length }})</div>
+            {% set can_remove = true %}
+            {% include "_enrolled_students.html" %}
+        </div>
+
+        <!-- Enroll students: active students who are not in this course yet -->
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Enroll students</div>
+            <div class="card-body">
+                <!-- Filters (GET) -->
+                <form method="get" class="row g-2 mb-3">
+                    <div class="col-md-5">
+                        <input type="search" name="q" value="{{ q }}" class="form-control"
+                               placeholder="Search name or roll number" aria-label="Search students">
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="semester" class="form-select" aria-label="Filter by semester">
+                            <option value="">All semesters</option>
+                            {% for s in range(1, 9) %}
+                                <option value="{{ s }}" {% if semester == s %}selected{% endif %}>Semester {{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select name="program" class="form-select" aria-label="Filter by program">
+                            <option value="">All programs</option>
+                            {% for p in programs %}
+                                <option value="{{ p }}" {% if program == p %}selected{% endif %}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+                        <a href="{{ url_for('admin.course_detail', course_id=course.id) }}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+
+                {% if candidates %}
+                    <!-- Enroll form (POST + CSRF): tick students, then click Enroll -->
+                    <form method="post" action="{{ url_for('admin.enroll_students', course_id=course.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="table-responsive" style="max-height: 420px;">
+                            <table class="table table-sm table-hover align-middle mb-2">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 2.5rem;">
+                                            <input type="checkbox" class="form-check-input" id="select-all"
+                                                   aria-label="Select all students shown">
+                                        </th>
+                                        <th>Roll no.</th>
+                                        <th>Name</th>
+                                        <th>Program</th>
+                                        <th>Semester</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for s in candidates %}
+                                    <tr data-candidate-row>
+                                        <td>
+                                            <input type="checkbox" class="form-check-input student-check"
+                                                   name="student_ids" value="{{ s.id }}" id="stu-{{ s.id }}">
+                                        </td>
+                                        <td><label for="stu-{{ s.id }}">{{ s.roll_no }}</label></td>
+                                        <td>{{ s.user.name }}</td>
+                                        <td>{{ s.program }}</td>
+                                        <td>{{ s.semester }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if too_many %}
+                            <p class="small text-warning-emphasis mb-2">
+                                Showing the first {{ max_candidates }} students. Use the search or filters to find others.
+                            </p>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary">Enroll selected students</button>
+                    </form>
+                {% else %}
+                    <p class="text-muted mb-0">No active students available to enroll{% if q or semester or program %} for these filters{% endif %}.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // "Select all" checkbox: ticks or unticks every student shown in the list
+    (function () {
+        var selectAll = document.getElementById("select-all");
+        if (!selectAll) return;
+        selectAll.addEventListener("change", function () {
+            document.querySelectorAll(".student-check").forEach(function (box) {
+                box.checked = selectAll.checked;
+            });
+        });
+    })();
+</script>
+{% endblock %}
