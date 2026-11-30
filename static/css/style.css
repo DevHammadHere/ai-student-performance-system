@@ -1,0 +1,23 @@
+/* style.css - our own small custom styles (Bootstrap does most of the work) */
+
+/* Light background behind the homepage header */
+.hero {
+    background-color: #f1f5fb;
+}
+
+/* Feature cards: soft shadow, lifts slightly when the mouse is over it */
+.feature-card {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+}
+
+/* Footer colours */
+.site-footer {
+    background-color: #212529;
+    color: #ced4da;
+}
