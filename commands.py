@@ -5,26 +5,12 @@
 # There is no public sign-up page: the first Admin is created here, and the
 # Admin creates all other accounts inside the app (see SRS FR-05).
 
-import re
-
 import click
 
+# The email and password rules are shared with the Admin forms
+from auth.validation import EMAIL_PATTERN, normalize_email, password_problem
 from extensions import db
 from models import User
-
-# Simple email format check: something@something.something (no spaces)
-EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
-
-def password_problem(password):
-    """Return a message if the password is too weak, or None if it is OK."""
-    if len(password) < 8:
-        return "Password must be at least 8 characters long."
-    if not re.search(r"[A-Za-z]", password):
-        return "Password must contain at least one letter."
-    if not re.search(r"[0-9]", password):
-        return "Password must contain at least one number."
-    return None
 
 
 @click.command("create-admin")
@@ -38,7 +24,7 @@ def create_admin():
 
     # Email: valid format and not already used
     while True:
-        email = click.prompt("Email").strip().lower()
+        email = normalize_email(click.prompt("Email"))
         if not EMAIL_PATTERN.match(email) or len(email) > 120:
             click.echo("That is not a valid email address.")
         elif User.query.filter_by(email=email).first():

@@ -1,0 +1,18 @@
+{#
+    _form_helpers.html - a reusable "macro" (like a small function for templates).
+    render_field(form.name) draws a label, the input box and any error messages,
+    styled with Bootstrap. Use it with:
+        {% from "_form_helpers.html" import render_field %}
+    Extra options (e.g. autocomplete="off") are passed on to the input.
+#}
+{% macro render_field(field, help=None) %}
+    <div class="mb-3">
+        {{ field.label(class="form-label") }}
+        {% set css = "form-select" if field.type == "SelectField" else "form-control" %}
+        {{ field(class=css + (" is-invalid" if field.errors else ""), **kwargs) }}
+        {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+        {% for error in field.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+    </div>
+{% endmacro %}

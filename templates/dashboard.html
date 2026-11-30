@@ -17,19 +17,25 @@
         <!-- One placeholder card, chosen by the user's role -->
         <div class="card feature-card">
             <div class="card-body">
-                <span class="badge text-bg-secondary mb-2">Coming soon</span>
-
                 {% if current_user.role == "admin" %}
                     <h2 class="card-title h5">Admin Dashboard</h2>
-                    <p class="card-text mb-2">These features will appear here later:</p>
-                    <ul class="mb-0">
-                        <li>Create, update and deactivate user accounts</li>
-                        <li>Manage students and courses</li>
-                        <li>Assign teachers to courses and enroll students</li>
-                        <li>Train and manage the AI risk prediction model</li>
-                    </ul>
+
+                    <!-- Working feature -->
+                    <p class="card-text mb-2">Create, edit, activate and deactivate teacher, student and admin accounts.</p>
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-primary mb-4">Manage Users</a>
+
+                    <!-- Features not built yet -->
+                    <div>
+                        <span class="badge text-bg-secondary mb-2">Coming soon</span>
+                        <ul class="mb-0">
+                            <li>Manage courses</li>
+                            <li>Assign teachers to courses and enroll students</li>
+                            <li>Train and manage the AI risk prediction model</li>
+                        </ul>
+                    </div>
 
                 {% elif current_user.role == "teacher" %}
+                    <span class="badge text-bg-secondary mb-2">Coming soon</span>
                     <h2 class="card-title h5">Teacher Dashboard</h2>
                     <p class="card-text mb-2">These features will appear here later:</p>
                     <ul class="mb-0">
@@ -40,6 +46,7 @@
                     </ul>
 
                 {% elif current_user.role == "student" %}
+                    <span class="badge text-bg-secondary mb-2">Coming soon</span>
                     <h2 class="card-title h5">Student Dashboard</h2>
                     <p class="card-text mb-2">These features will appear here later:</p>
                     <ul class="mb-0">

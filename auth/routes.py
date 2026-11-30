@@ -5,6 +5,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from auth import bp
 from auth.forms import LoginForm
+from auth.validation import normalize_email
 from models import User
 
 
@@ -19,7 +20,7 @@ def login():
     # validate_on_submit() is True only when the form was sent (POST),
     # all fields are valid, and the CSRF token is correct.
     if form.validate_on_submit():
-        email = form.email.data.strip().lower()
+        email = normalize_email(form.email.data)
         user = User.query.filter_by(email=email).first()
 
         # Same message whether the email OR the password is wrong,

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{# admin/users.html - list of all user accounts, with search, filters and pages #}
+
+{% block title %}Manage Users | Student Performance System{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+
+        <!-- Page heading and Add User button -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0">Manage Users</h1>
+            <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">+ Add User</a>
+        </div>
+
+        <!-- Search and filter form. It uses GET, so the filters appear in the
+             address bar and the page can be bookmarked or refreshed. -->
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-5">
+                <input type="search" name="q" value="{{ q }}" class="form-control"
+                       placeholder="Search name, email or roll number" aria-label="Search">
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="role" class="form-select" aria-label="Filter by role">
+                    <option value="">All roles</option>
+                    {% for value in ["admin", "teacher", "student"] %}
+                        <option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ value|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="status" class="form-select" aria-label="Filter by status">
+                    <option value="">All statuses</option>
+                    <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+
+        <p class="text-muted small mb-2">{{ pagination.total }} user(s) found</p>
+
+        <!-- Users table (table-responsive: scrolls sideways on small screens) -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle bg-white">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Roll no. / Department</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for u in pagination.items %}
+                    <tr data-user-row>
+                        <td>{{ u.name }}{% if u.id == current_user.id %} <span class="badge text-bg-info">You</span>{% endif %}</td>
+                        <td>{{ u.email }}</td>
+                        <td class="text-capitalize">{{ u.role }}</td>
+                        <td>
+                            {% if u.student %}{{ u.student.roll_no }}
+                            {% elif u.teacher %}{{ u.teacher.department }}
+                            {% else %}<span class="text-muted">&ndash;</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if u.is_active %}<span class="badge text-bg-success">Active</span>
+                            {% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ u.created_at.strftime("%d %b %Y") }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a href="{{ url_for('admin.reset_password', user_id=u.id) }}" class="btn btn-sm btn-outline-secondary">Reset password</a>
+
+                            {% if u.id != current_user.id %}
+                                <!-- Activate/Deactivate: a POST form with the CSRF token.
+                                     data-confirm: base.html asks "Are you sure?" with this text before sending. -->
+                                <form method="post" class="d-inline"
+                                      action="{{ url_for('admin.toggle_active', user_id=u.id, **list_args) }}"
+                                      data-confirm="{{ 'Deactivate' if u.is_active else 'Activate' }} the account of {{ u.name }}?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if u.is_active %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Page numbers (only shown when there is more than one page) -->
+        {% if pagination.pages > 1 %}
+            {% set args = list_args.copy() %}
+            {% set _ = args.pop("page", None) %}
+            <nav aria-label="Users pages">
+                <ul class="pagination justify-content-center flex-wrap">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin.users', page=pagination.prev_num, **args) if pagination.has_prev else '#' }}">Previous</a>
+                    </li>
+                    {% for p in pagination.iter_pages() %}
+                        {% if p %}
+                            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('admin.users', page=p, **args) }}">{{ p }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin.users', page=pagination.next_num, **args) if pagination.has_next else '#' }}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{#
+    admin/user_form.html - used for BOTH "Add User" and "Edit User".
+    user is None when adding, and the user being edited when editing.
+#}
+{% from "_form_helpers.html" import render_field %}
+
+{% block title %}{{ "Edit User" if user else "Add User" }} | Student Performance System{% endblock %}
+
+{% block content %}
+{# The role decides which extra fields are shown #}
+{% set role = user.role if user else form.role.data %}
+<section class="py-4">
+    <div class="container" style="max-width: 760px;">
+        <a href="{{ url_for('admin.users') }}" class="small text-decoration-none">&larr; Back to users</a>
+        <h1 class="h3 mt-2 mb-3">{{ "Edit User" if user else "Add User" }}</h1>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {{ form.hidden_tag() }}  {# hidden CSRF token #}
+
+                    <!-- Common fields -->
+                    <div class="row">
+                        <div class="col-md-6">{{ render_field(form.name, autocomplete="off") }}</div>
+                        <div class="col-md-6">{{ render_field(form.email, autocomplete="off") }}</div>
+                    </div>
+
+                    {% if user %}
+                        <!-- Edit: the role is shown but cannot be changed -->
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <input type="text" class="form-control text-capitalize" value="{{ user.role }}" disabled>
+                            <div class="form-text">The role cannot be changed after the account is created.</div>
+                        </div>
+                    {% else %}
+                        <!-- Add: choose the role and the first password -->
+                        {{ render_field(form.role) }}
+                        <div class="row">
+                            <div class="col-md-6">{{ render_field(form.password, autocomplete="new-password",
+                                help="At least 8 characters, with a letter and a number.") }}</div>
+                            <div class="col-md-6">{{ render_field(form.confirm_password, autocomplete="new-password") }}</div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Teacher fields: hidden unless the role is "teacher" -->
+                    <fieldset id="teacher-fields" class="border rounded p-3 mb-3 {% if role != 'teacher' %}d-none{% endif %}">
+                        <legend class="float-none w-auto px-2 fs-6 mb-0">Teacher details</legend>
+                        <div class="row">
+                            <div class="col-md-6">{{ render_field(form.department, placeholder="e.g. Information Technology") }}</div>
+                            <div class="col-md-6">{{ render_field(form.designation, placeholder="e.g. Lecturer") }}</div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Student fields: hidden unless the role is "student" -->
+                    <fieldset id="student-fields" class="border rounded p-3 mb-3 {% if role != 'student' %}d-none{% endif %}">
+                        <legend class="float-none w-auto px-2 fs-6 mb-0">Student details</legend>
+                        <div class="row">
+                            <div class="col-md-6">{{ render_field(form.roll_no, placeholder="e.g. F21BSIT001") }}</div>
+                            <div class="col-md-6">{{ render_field(form.program, placeholder="e.g. BS IT") }}</div>
+                            <div class="col-md-4">{{ render_field(form.semester, min=1, max=8) }}</div>
+                            <div class="col-md-4">{{ render_field(form.previous_gpa, step="0.01", min=0, max=4) }}</div>
+                            <div class="col-md-4">{{ render_field(form.phone) }}</div>
+                        </div>
+                    </fieldset>
+
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-primary", value="Save changes" if user else "Create user") }}
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if not user %}
+<script>
+    // Show only the fields that match the selected role.
+    // (This is just for convenience - the server checks everything again.)
+    (function () {
+        var roleSelect = document.getElementById("role");
+        var teacherFields = document.getElementById("teacher-fields");
+        var studentFields = document.getElementById("student-fields");
+
+        function updateFields() {
+            teacherFields.classList.toggle("d-none", roleSelect.value !== "teacher");
+            studentFields.classList.toggle("d-none", roleSelect.value !== "student");
+        }
+
+        roleSelect.addEventListener("change", updateFields);
+        updateFields();  // also run once when the page opens
+    })();
+</script>
+{% endif %}
+{% endblock %}

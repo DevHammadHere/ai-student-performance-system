@@ -26,11 +26,13 @@ csrf.init_app(app)            # CSRF protection for all forms
 import models  # noqa: E402, F401
 
 # Register the Blueprints (groups of pages)
+from admin import bp as admin_bp  # noqa: E402
 from auth import bp as auth_bp  # noqa: E402
 from dashboard import bp as dashboard_bp  # noqa: E402
 
 app.register_blueprint(auth_bp)        # /login, /logout
 app.register_blueprint(dashboard_bp)   # /dashboard
+app.register_blueprint(admin_bp)       # /admin/... (Admin only)
 
 # Register our terminal commands (flask create-admin)
 from commands import register_commands  # noqa: E402
