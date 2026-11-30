@@ -2,11 +2,11 @@
 # from the "templates" folder into a web page)
 from flask import Flask, render_template
 
-# SQLAlchemy lets us talk to the MySQL database using Python code
-from flask_sqlalchemy import SQLAlchemy
-
 # Our settings (secret key, database address) from config.py
 from config import Config
+
+# The database (db) and migration tool (migrate) are created in extensions.py
+from extensions import db, migrate
 
 # Create the Flask application
 app = Flask(__name__)
@@ -14,9 +14,14 @@ app = Flask(__name__)
 # Load the settings from the Config class
 app.config.from_object(Config)
 
-# Connect SQLAlchemy to the app. We will use "db" later to create tables
-# and to read/save data.
-db = SQLAlchemy(app)
+# Connect the database and the migration tool to this app
+db.init_app(app)
+migrate.init_app(app, db)
+
+# Import the models so Flask-Migrate can "see" all the tables.
+# (This import must come after db is set up. The noqa comment tells code
+# checkers that the import is used, even though we don't call it directly.)
+import models  # noqa: E402, F401
 
 
 # "/" is the homepage address, e.g. http://127.0.0.1:5000/
