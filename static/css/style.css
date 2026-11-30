@@ -21,3 +21,9 @@
     background-color: #212529;
     color: #ced4da;
 }
+
+/* Login card: same soft shadow as the feature cards */
+.login-card {
+    border: none;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}

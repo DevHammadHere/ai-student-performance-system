@@ -10,15 +10,19 @@
 #   db.CheckConstraint(...)  -> the database rejects values that break the rule
 #   server_default=now()     -> the database fills in the current date/time
 
+from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from extensions import db
+from extensions import db, login_manager
 
 
 # ---------------------------------------------------------------------------
 # User: everyone who can log in (admin, teacher or student)
 # ---------------------------------------------------------------------------
-class User(db.Model):
+# UserMixin adds the methods Flask-Login needs (is_authenticated, get_id, ...).
+# Our is_active COLUMN replaces UserMixin's is_active, so Flask-Login refuses
+# to log in users whose is_active is False.
+class User(UserMixin, db.Model):
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -248,3 +252,17 @@ class Mark(db.Model):
 
     def __repr__(self):
         return f"<Mark {self.id} student={self.student_id} assessment={self.assessment_id} {self.obtained_marks}>"
+
+
+# ---------------------------------------------------------------------------
+# Flask-Login: how to find the logged-in user on each request
+# ---------------------------------------------------------------------------
+@login_manager.user_loader
+def load_user(user_id):
+    """Flask-Login stores only the user's id in the session. On every request
+    it calls this function to get the full User back from the database."""
+    user = db.session.get(User, int(user_id))
+    # If the admin deactivated the account, end the session straight away
+    if user is None or not user.is_active:
+        return None
+    return user

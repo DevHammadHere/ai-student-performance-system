@@ -3,8 +3,10 @@
 # app.py with init_app(). This avoids "circular imports" (two files that
 # need to import each other).
 
+from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import MetaData
 
 # Naming rules for database constraints (unique keys, foreign keys, checks...).
@@ -23,3 +25,14 @@ db = SQLAlchemy(metadata=MetaData(naming_convention=naming_convention))
 
 # migrate: keeps the database structure in sync with models.py
 migrate = Migrate()
+
+# login_manager: remembers who is logged in (Flask-Login)
+login_manager = LoginManager()
+# If a logged-out user opens a protected page, send them to this page
+login_manager.login_view = "auth.login"
+login_manager.login_message = "Please log in to access this page."
+login_manager.login_message_category = "warning"  # Bootstrap alert colour
+
+# csrf: protects every form (POST request) against CSRF attacks.
+# A hidden secret token is added to each form; requests without it are rejected.
+csrf = CSRFProtect()

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{# dashboard.html - shown after login. current_user is the logged-in user. #}
+
+{% block title %}Dashboard | Student Performance System{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+
+        <!-- Greeting with the user's name and role -->
+        <h1 class="h3 mb-1">Welcome, {{ current_user.name }}</h1>
+        <p class="text-muted mb-4">
+            You are logged in as
+            <span class="badge text-bg-primary text-capitalize">{{ current_user.role }}</span>
+        </p>
+
+        <!-- One placeholder card, chosen by the user's role -->
+        <div class="card feature-card">
+            <div class="card-body">
+                <span class="badge text-bg-secondary mb-2">Coming soon</span>
+
+                {% if current_user.role == "admin" %}
+                    <h2 class="card-title h5">Admin Dashboard</h2>
+                    <p class="card-text mb-2">These features will appear here later:</p>
+                    <ul class="mb-0">
+                        <li>Create, update and deactivate user accounts</li>
+                        <li>Manage students and courses</li>
+                        <li>Assign teachers to courses and enroll students</li>
+                        <li>Train and manage the AI risk prediction model</li>
+                    </ul>
+
+                {% elif current_user.role == "teacher" %}
+                    <h2 class="card-title h5">Teacher Dashboard</h2>
+                    <p class="card-text mb-2">These features will appear here later:</p>
+                    <ul class="mb-0">
+                        <li>Record attendance for your courses</li>
+                        <li>Enter quiz, assignment, mid-term and final marks</li>
+                        <li>See which students are at risk</li>
+                        <li>Record interventions for at-risk students</li>
+                    </ul>
+
+                {% elif current_user.role == "student" %}
+                    <h2 class="card-title h5">Student Dashboard</h2>
+                    <p class="card-text mb-2">These features will appear here later:</p>
+                    <ul class="mb-0">
+                        <li>View your attendance and marks</li>
+                        <li>See your performance in each course</li>
+                        <li>Get early alerts and advice to improve</li>
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
